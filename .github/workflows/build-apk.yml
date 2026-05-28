@@ -15,15 +15,14 @@ jobs:
         id: locate
         shell: bash
         run: |
-          if [ -f settings.gradle ]; then
-            echo "dir=." >> "$GITHUB_OUTPUT"
-          elif [ -f weibo-chaohua-android/settings.gradle ]; then
-            echo "dir=weibo-chaohua-android" >> "$GITHUB_OUTPUT"
-          else
+          PROJECT_DIR="$(find . -maxdepth 3 -name settings.gradle -print -quit | xargs dirname)"
+          if [ -z "$PROJECT_DIR" ]; then
             echo "Cannot find settings.gradle"
-            find . -maxdepth 3 -name settings.gradle
+            find . -maxdepth 4 -type f
             exit 1
           fi
+          echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+          echo "Found Android project at $PROJECT_DIR"
 
       - name: Set up JDK
         uses: actions/setup-java@v4
